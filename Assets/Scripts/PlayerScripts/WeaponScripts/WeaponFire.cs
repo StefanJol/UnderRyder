@@ -4,6 +4,7 @@ using System.Collections;
 
 public class WeaponFire : MonoBehaviour
 {
+    public GameObject CameraHolder;
     public GameObject Fists;
     public GameObject Revolver;
     public Animator fistsAnimator;
@@ -28,6 +29,10 @@ public class WeaponFire : MonoBehaviour
     public int RevolverBulletsStored = 48;
     float revolverReloadDuration = 0.30f;
     private bool isReloading = false;
+    float RevolverRecoil = 1.5f;
+    float PunchRecoil = 0.3f;
+    private Vector3 currentRecoilRotation;
+    private Vector3 targetRecoilRotation;
    void Start()
    {
         ApplyWeaponStats(currentWeapon);
@@ -96,10 +101,11 @@ public class WeaponFire : MonoBehaviour
             fistsAnimator.SetBool("Fists", true);
             revolverAnimator.SetBool("Revolver", false);
             
-            bulletVelocity = 4f; 
-            bulletLifetime = 0.22f;
+            bulletVelocity = 5f; 
+            bulletLifetime = 0.05f;
             FireDelay = 0.30f;
             FireDelayAfter = 0.35f;
+            bulletSize = 0.1f;
         }
         else if (currentWeapon == SelectedWeapon.Revolver)
         {
@@ -112,6 +118,7 @@ public class WeaponFire : MonoBehaviour
             bulletLifetime = 3f;
             FireDelay = 0.10f;
             FireDelayAfter = 0.75f;
+            bulletSize = 0.3f;
         }
     }
     private IEnumerator ReloadRevolver(){
@@ -170,7 +177,8 @@ public class WeaponFire : MonoBehaviour
     void FireWeapon()
     {
         GameObject bullet = Instantiate(bulletPrefab, bulletSpawn.position, Quaternion.identity);
-
+        // Changing bullet size depending on weapon (doing this for the shotgun + sword varying sizes becasuse im not doing a spread code fuck that)
+        bullet.transform.localScale = Vector3.one * bulletSize;
         // Get the Bullet script component
         Bullet bulletScript = bullet.GetComponent<Bullet>();
         
@@ -178,10 +186,15 @@ public class WeaponFire : MonoBehaviour
             if (currentWeapon == SelectedWeapon.Fists)
             {
                 bulletScript.bulletDamage = 10; // Punch damage
+                ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
+                StartCoroutine(shakeScript.Shake(0.12f, PunchRecoil )); 
             }
             else if (currentWeapon == SelectedWeapon.Revolver)
             {
-                bulletScript.bulletDamage = 34; // Revolver shot damage
+            bulletScript.bulletDamage = 34; // Revolver shot damage
+            ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
+            StartCoroutine(shakeScript.Shake(0.12f, RevolverRecoil )); 
+            
             }
         
 

@@ -507,7 +507,7 @@ GameObject:
   - component: {fileID: 441093456}
   - component: {fileID: 441093455}
   - component: {fileID: 441093454}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -998,7 +998,7 @@ GameObject:
   - component: {fileID: 863966593}
   m_Layer: 0
   m_Name: EnemyHeadHitbox
-  m_TagString: EnemyHead
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1108,6 +1108,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef29a2e9ffd079541a146576fa9f059b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  isHeadshot: 1
 --- !u!1 &1198056324
 GameObject:
   m_ObjectHideFlags: 0
@@ -1543,7 +1544,7 @@ GameObject:
   - component: {fileID: 1718004932}
   m_Layer: 0
   m_Name: EnemyBodyHitbox
-  m_TagString: EnemyBody
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1653,6 +1654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef29a2e9ffd079541a146576fa9f059b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  isHeadshot: 0
 --- !u!1 &1852801713
 GameObject:
   m_ObjectHideFlags: 0
@@ -1843,7 +1845,7 @@ GameObject:
   - component: {fileID: 1975470829}
   - component: {fileID: 1975470828}
   - component: {fileID: 1975470831}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: BulletPointer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1979,9 +1981,9 @@ GameObject:
   - component: {fileID: 2140021497}
   - component: {fileID: 2140021496}
   - component: {fileID: 2140021498}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
