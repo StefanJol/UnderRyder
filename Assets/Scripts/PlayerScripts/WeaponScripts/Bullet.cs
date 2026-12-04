@@ -1,35 +1,50 @@
 using UnityEngine;
 using System.Collections;
 
-
-
-
-
 public class Bullet : MonoBehaviour
 {
-     public int bulletDamage = 25;
+    public int bulletDamage = 25;
+    public GameObject bulletholePrefab;
+    public GameObject bloodDecalPrefab;
 
-
-   void OnCollisionEnter(Collision collision)
-     {
-          //Debug.Log("Bullet collided with: " + collision.gameObject.name);
-    EnemyHitbox hitbox = collision.gameObject.GetComponent<EnemyHitbox>();
-    if (collision.gameObject.CompareTag("Enemy"))
+    void OnCollisionEnter(Collision collision)
     {
-        hitbox.OnHitByBullet(bulletDamage);
+        // Check if we hit an enemy hitbox safely - doing this shit because it was throwing a null exception
+        EnemyHitbox hitbox = collision.gameObject.GetComponent<EnemyHitbox>();
+
+        if (hitbox != null)
+        {
+            // Route damage to the enemy
+            hitbox.OnHitByBullet(bulletDamage);
+
+            // Spawn the blood decal on the enemy surface
+            if (bloodDecalPrefab != null && collision.contacts.Length > 0)
+            {
+                ContactPoint contact = collision.contacts[0];
+                Vector3 spawnPos = contact.point + (contact.normal * 0.005f);
+                Quaternion spawnRot = Quaternion.FromToRotation(Vector3.back, contact.normal);
+               
+                GameObject blood = Instantiate(bloodDecalPrefab, spawnPos, spawnRot);
+                //blood.transform.SetParent(collision.transform);
+            }
+        }
+        else
+        {
+            //  wall or non-enemy surface - spawn a bullethole
+            if (bulletholePrefab != null && collision.contacts.Length > 0)
+            {
+                ContactPoint contact = collision.contacts[0];
+                Vector3 spawnPos = contact.point + (contact.normal * 0.005f);
+                
+                // Align sprite rotation cleanly against the surface normal
+                Quaternion spawnRot = Quaternion.FromToRotation(Vector3.back, contact.normal);
+
+                GameObject hole = Instantiate(bulletholePrefab, spawnPos, spawnRot);
+                hole.transform.SetParent(collision.transform);
+            }
+        }
+
         
-        
+        Destroy(gameObject);
     }
-    
-          
-          
-    
-
-    Destroy(gameObject); // Destroy the bullet
-     }
-
-
-
-
-
 }

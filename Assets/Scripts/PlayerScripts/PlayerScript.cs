@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections;
 public class PlayerScript : MonoBehaviour
 {
-    
+
    PlayerControls controls;          // the generated class
     Vector2 move;
     CharacterController controller;

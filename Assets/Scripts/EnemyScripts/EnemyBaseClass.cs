@@ -1,18 +1,29 @@
 using System.Collections;
 using UnityEngine;
-
+using UnityEngine.AI;
 public class EnemyBaseClass : MonoBehaviour
 {   
     private Renderer[] targetRenderers;
     private Color[] originalColors;
     private Coroutine flashRoutine;
-
+    public GameObject View;
     public int HeadShotModifier = 3;
     public int maxHealth = 100;
     public int currentHealth;
-
+    public bool hasSeenPlayer = false;
+    public Transform playerTransform;
+    public GameObject enemySprite;
+    public NavMeshAgent agent;
+    public bool isInMeleeRange = false;
+    public float attackCooldown = 1.5f; 
+    private float lastAttackTime = 0f;
+    public int attackDamage = 10;
+    private PlayerHealth playerHealthScript;
+    
     void Start()
     {
+        GameObject playerObj = GameObject.FindWithTag("Player");
+        playerHealthScript = playerObj.GetComponent<PlayerHealth>();
         currentHealth = maxHealth;
 
         // Find all renderers in this object and its children (Head, Body, etc.)
@@ -26,9 +37,51 @@ public class EnemyBaseClass : MonoBehaviour
         }
     }
 
+    public void OnPlayerDetected(){
+        hasSeenPlayer = true;
+        
+    }
+   // public int counter = 1;
+    void Update(){
+        if (hasSeenPlayer){
+            
+            agent.SetDestination(playerTransform.position);
+
+            // Force the enemy to face the player
+            Vector3 lookPosition = new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z);
+            transform.LookAt(lookPosition);
+
+            if (Time.time >= lastAttackTime + attackCooldown && isInMeleeRange)
+                {
+                    PerformAttack();
+                  //  Debug.Log("attacked" + counter);
+                    // Update the timestamp of the last attack
+                    lastAttackTime = Time.time;
+                    //counter++;
+                }
+        }
+
+
+
+    }
+
+    public void PerformAttack(){
+        // play animation
+        
+       // Debug.Log("attacked function");
+        // if player is here by end of animation, do damage
+        playerHealthScript.TakeDamage(attackDamage);
+    }
+    
+    public void MeleeAttackPossible(bool melee){
+        isInMeleeRange = melee;
+    }
+
+
     public void TakeDamage(int damage, bool isHeadshot)
     {
-        // Apply headshot multiplier
+        // Apply headshot
+       
         int finalDamage = isHeadshot ? damage * HeadShotModifier : damage;
         currentHealth -= finalDamage;
 

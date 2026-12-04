@@ -7,11 +7,12 @@ TagManager:
   - Enemy
   - EnemyBody
   - EnemyHead
+  - EnemyAttacksRanges
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - EnemyAttacksRanges
   - Water
   - UI
   - Player

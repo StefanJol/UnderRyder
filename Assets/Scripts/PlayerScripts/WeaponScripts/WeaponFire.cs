@@ -26,7 +26,10 @@ public class WeaponFire : MonoBehaviour
     public enum SelectedWeapon { Fists, Revolver }
     public SelectedWeapon currentWeapon = SelectedWeapon.Fists;
     public int RevolverBullets = 6;
-    public int RevolverBulletsStored = 48;
+    public int revolver_ammo = 48;
+    public int rifle_ammo = 0;
+    public int shotgun_ammo = 0;
+    public int rockets = 0;
     float revolverReloadDuration = 0.30f;
     private bool isReloading = false;
     float RevolverRecoil = 1.5f;
@@ -77,7 +80,7 @@ public class WeaponFire : MonoBehaviour
             {
                 revolverAnimator.SetTrigger("Fire");
                 StartCoroutine(FireWithDelay(FireDelay));
-            }else if (RevolverBulletsStored > 0)
+            }else if (revolver_ammo > 0)
             {
                 StartCoroutine(ReloadRevolver());
             }
@@ -144,7 +147,7 @@ public class WeaponFire : MonoBehaviour
         //
         while (RevolverBullets < 6)
         {
-            RevolverBulletsStored--;
+            revolver_ammo--;
             RevolverBullets++;
           //  Debug.Log(RevolverBullets);
         }
@@ -179,6 +182,10 @@ public class WeaponFire : MonoBehaviour
         GameObject bullet = Instantiate(bulletPrefab, bulletSpawn.position, Quaternion.identity);
         // Changing bullet size depending on weapon (doing this for the shotgun + sword varying sizes becasuse im not doing a spread code fuck that)
         bullet.transform.localScale = Vector3.one * bulletSize;
+        if (currentWeapon == SelectedWeapon.Fists){
+            TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
+            trail.enabled = false;
+        }
         // Get the Bullet script component
         Bullet bulletScript = bullet.GetComponent<Bullet>();
         
