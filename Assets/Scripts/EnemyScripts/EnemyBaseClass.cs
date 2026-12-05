@@ -19,10 +19,14 @@ public class EnemyBaseClass : MonoBehaviour
     private float lastAttackTime = 0f;
     public int attackDamage = 10;
     private PlayerHealth playerHealthScript;
-    
+    public GameObject healthPickupPrefab;
+    public GameObject ammoPickupPrefab;
+    public float scatterForce = 5f;
+    public GameObject playerObj;
+    public GameObject weaponObj;
     void Start()
     {
-        GameObject playerObj = GameObject.FindWithTag("Player");
+        playerObj = GameObject.FindWithTag("Player");
         playerHealthScript = playerObj.GetComponent<PlayerHealth>();
         currentHealth = maxHealth;
 
@@ -128,6 +132,45 @@ public class EnemyBaseClass : MonoBehaviour
     void Die()
     {
         //Debug.Log(gameObject.name + " died!");
-        Destroy(gameObject); // Destroys the enemy body
+
+        GameObject prefabToDrop;
+        WeaponFire WeaponFire;
+        WeaponFire = weaponObj.GetComponent<WeaponFire>();
+
+    if (WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Fists){
+    float roll = Random.value; // Generates a random float between 0.0 and 1.0
+
+    if (roll < 0.5f)
+    {
+        prefabToDrop = healthPickupPrefab;
+    }
+    else
+    {
+        prefabToDrop = ammoPickupPrefab;
+    }
+
+    // If the chosen prefab is assigned, spawn and scatter 
+    
+        Vector3 spawnPos = transform.position + Vector3.up * 0.5f;
+        GameObject droppedItem = Instantiate(prefabToDrop, spawnPos, Quaternion.identity);
+
+        Rigidbody itemRb = droppedItem.GetComponent<Rigidbody>();
+        if (itemRb == null)
+        {
+            itemRb = droppedItem.AddComponent<Rigidbody>(); 
+        }
+
+        // Scatter outward in a random direction with an upward bias - doesnt work because the item has its own bobbing thing, honestly its fine like this
+        Vector3 randomDir = new Vector3(
+            Random.Range(-1f, 1f), 
+            Random.Range(0.5f, 1f), 
+            Random.Range(-1f, 1f)
+        ).normalized;
+
+        itemRb.AddForce(randomDir * scatterForce, ForceMode.Impulse);
+    
+    }
+
+    Destroy(gameObject);
     }
 }
