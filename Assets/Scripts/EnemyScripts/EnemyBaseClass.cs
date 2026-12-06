@@ -24,6 +24,7 @@ public class EnemyBaseClass : MonoBehaviour
     public float scatterForce = 5f;
     public GameObject playerObj;
     public GameObject weaponObj;
+    public GameObject deathParticlePrefab;
     void Start()
     {
         playerObj = GameObject.FindWithTag("Player");
@@ -138,6 +139,7 @@ public class EnemyBaseClass : MonoBehaviour
         WeaponFire = weaponObj.GetComponent<WeaponFire>();
 
     if (WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Fists){
+        
     float roll = Random.value; // Generates a random float between 0.0 and 1.0
 
     if (roll < 0.5f)
@@ -155,10 +157,7 @@ public class EnemyBaseClass : MonoBehaviour
         GameObject droppedItem = Instantiate(prefabToDrop, spawnPos, Quaternion.identity);
 
         Rigidbody itemRb = droppedItem.GetComponent<Rigidbody>();
-        if (itemRb == null)
-        {
-            itemRb = droppedItem.AddComponent<Rigidbody>(); 
-        }
+        
 
         // Scatter outward in a random direction with an upward bias - doesnt work because the item has its own bobbing thing, honestly its fine like this
         Vector3 randomDir = new Vector3(
@@ -168,8 +167,11 @@ public class EnemyBaseClass : MonoBehaviour
         ).normalized;
 
         itemRb.AddForce(randomDir * scatterForce, ForceMode.Impulse);
-    
+        //particles when items drop
+        Instantiate(deathParticlePrefab, spawnPos, Quaternion.identity);
+        
     }
+    
 
     Destroy(gameObject);
     }
