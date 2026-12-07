@@ -8,9 +8,13 @@ public class WeaponFire : MonoBehaviour
     public GameObject Fists;
     public GameObject Revolver;
     public GameObject Knife;
+    public GameObject Sword;
     public Animator knifeAnimator;
     public Animator fistsAnimator;
     public Animator revolverAnimator;
+    public Animator swordAnimator;
+    public GameObject Axe;
+    public Animator axeAnimator;
     public GameObject bulletPrefab;
     public Transform bulletSpawn;
     
@@ -27,7 +31,7 @@ public class WeaponFire : MonoBehaviour
     public float reloadDropAmount = 0.2f;
     public float switchDuration = 0.15f;  
     
-    public enum SelectedWeapon { Fists, Revolver, Knife }
+    public enum SelectedWeapon { Fists, Revolver, Knife, Axe, Sword }
     public SelectedWeapon currentWeapon = SelectedWeapon.Fists;
     
     public int RevolverBullets = 6;
@@ -41,7 +45,11 @@ public class WeaponFire : MonoBehaviour
     float RevolverRecoil = 1.5f;
     float PunchRecoil = 0.3f;
     float KnifeRecoil = 0.1f;
+    float AxeRecoil = 1f;
+    float SwordRecoil = 0.5f;
 
+    public int MeleeWeaponWheel = 0;
+    public int MeleeWeaponCount = 3;
     void Start()
     {
         originalHandPos = Hand.transform.localPosition;
@@ -63,22 +71,50 @@ public class WeaponFire : MonoBehaviour
            bool isKnifeState = knifeAnimator.GetCurrentAnimatorStateInfo(0).IsName("Stab");
            isPlaying = knifeAnimator.IsInTransition(0) || (isKnifeState && knifeAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < FireDelayAfter);
         }
-
+        if (currentWeapon == SelectedWeapon.Axe) {
+        bool isAxeState = axeAnimator.GetCurrentAnimatorStateInfo(0).IsName("Swing"); 
+        isPlaying = axeAnimator.IsInTransition(0) || (isAxeState && axeAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < FireDelayAfter);
+}
+        if (currentWeapon == SelectedWeapon.Sword) {
+        bool isSwordState = swordAnimator.GetCurrentAnimatorStateInfo(0).IsName("SwordSwing"); 
+        isPlaying = swordAnimator.IsInTransition(0) || (isSwordState && swordAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < FireDelayAfter);
+}
         // Weapon Switching 
         if (!isSwitching && !isReloading)
         {
-            if (Keyboard.current.digit1Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Fists)
+            if (Keyboard.current.digit1Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Fists && MeleeWeaponWheel == 0)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Fists));
             }
+            
+            if (Keyboard.current.digit1Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Knife && MeleeWeaponWheel == 1)
+            {
+                StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Knife));
+            }
+            if (Keyboard.current.digit1Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Axe && MeleeWeaponWheel == 2)
+            {
+                StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Axe));
+            }
+            if (Keyboard.current.digit1Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Sword && MeleeWeaponWheel == 3)
+            {
+                StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Sword));
+            }
+
+
             if (Keyboard.current.digit2Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Revolver)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Revolver));
             }
-            if (Keyboard.current.digit3Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Knife)
+            if (Keyboard.current.tabKey.wasPressedThisFrame)
             {
-                StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Knife));
+                if (MeleeWeaponWheel == MeleeWeaponCount)
+                {
+                    MeleeWeaponWheel = 0;
+                }else {
+                    MeleeWeaponWheel += 1;
+                }
             }
+
         }
 
         // Firing
@@ -103,6 +139,17 @@ public class WeaponFire : MonoBehaviour
             {
                 StartCoroutine(ReloadRevolver());
             }
+
+            if (currentWeapon == SelectedWeapon.Axe)
+            {
+                axeAnimator.SetTrigger("Fire");
+                StartCoroutine(FireWithDelay(FireDelay));
+            }
+            if (currentWeapon == SelectedWeapon.Sword)
+            {
+                swordAnimator.SetTrigger("Fire");
+                StartCoroutine(FireWithDelay(FireDelay));
+            }
         }
 
         // Reloading
@@ -124,9 +171,15 @@ public class WeaponFire : MonoBehaviour
             Fists.SetActive(true);
             Revolver.SetActive(false);
             Knife.SetActive(false);
+            Axe.SetActive(false);
+            Sword.SetActive(false);
+
             fistsAnimator.SetBool("Fists", true);
             revolverAnimator.SetBool("Revolver", false);
             knifeAnimator.SetBool("Knife", false);
+            axeAnimator.SetBool("Axe", false);
+            swordAnimator.SetBool("Sword", false);
+
             bulletVelocity = 5f; 
             bulletLifetime = 0.1f;
             FireDelay = 0.30f;
@@ -138,9 +191,15 @@ public class WeaponFire : MonoBehaviour
             Fists.SetActive(false);
             Revolver.SetActive(true);
             Knife.SetActive(false);
+            Axe.SetActive(false);
+            Sword.SetActive(false);
+
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", true);
             knifeAnimator.SetBool("Knife", false);
+            axeAnimator.SetBool("Axe", false);
+            swordAnimator.SetBool("Sword", false);
+
             bulletVelocity = 20f; 
             bulletLifetime = 1.2f;
             FireDelay = 0.10f;
@@ -152,14 +211,60 @@ public class WeaponFire : MonoBehaviour
             Fists.SetActive(false);
             Revolver.SetActive(false);
             Knife.SetActive(true);
+            Axe.SetActive(false);
+            Sword.SetActive(false);
+
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", false);
             knifeAnimator.SetBool("Knife", true);
+            axeAnimator.SetBool("Axe", false);
+            swordAnimator.SetBool("Sword", false);
+
             bulletVelocity = 5f; 
             bulletLifetime = 0.1f; // 
             FireDelay = 0.30f;
             FireDelayAfter = 0.9f;
             bulletSize = 0.15f;
+        }
+        if (currentWeapon == SelectedWeapon.Axe)
+        {
+            Fists.SetActive(false);
+            Revolver.SetActive(false);
+            Knife.SetActive(false);
+            Axe.SetActive(true);
+            Sword.SetActive(false);
+
+            fistsAnimator.SetBool("Fists", false);
+            revolverAnimator.SetBool("Revolver", false);
+            knifeAnimator.SetBool("Knife", false);
+            axeAnimator.SetBool("Axe", true);
+            swordAnimator.SetBool("Sword", false);
+
+            bulletVelocity = 5f; 
+            bulletLifetime = 0.1f; 
+            FireDelay = 0.40f; 
+            FireDelayAfter = 1.2f;
+            bulletSize = 0.3f;
+        }
+        if (currentWeapon == SelectedWeapon.Sword)
+        {
+            Fists.SetActive(false);
+            Revolver.SetActive(false);
+            Knife.SetActive(false);
+            Axe.SetActive(false);
+            Sword.SetActive(true);
+
+            fistsAnimator.SetBool("Fists", false);
+            revolverAnimator.SetBool("Revolver", false);
+            knifeAnimator.SetBool("Knife", false);
+            axeAnimator.SetBool("Axe", false);
+            swordAnimator.SetBool("Sword",true);
+
+            bulletVelocity = 5f; 
+            bulletLifetime = 0.11f; 
+            FireDelay = 0.40f; 
+            FireDelayAfter = 1.2f;
+            bulletSize = 0.3f;
         }
     }
 
@@ -226,6 +331,14 @@ public class WeaponFire : MonoBehaviour
             TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
             if (trail != null) trail.enabled = false;
         }
+        if (currentWeapon == SelectedWeapon.Axe){
+            TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
+            if (trail != null) trail.enabled = false;
+        }
+        if (currentWeapon == SelectedWeapon.Sword){
+            TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
+            if (trail != null) trail.enabled = false;
+        }
         Bullet bulletScript = bullet.GetComponent<Bullet>();
         
         if (currentWeapon == SelectedWeapon.Fists)
@@ -234,17 +347,29 @@ public class WeaponFire : MonoBehaviour
             ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
             if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, PunchRecoil)); 
         }
-        else if (currentWeapon == SelectedWeapon.Revolver)
+        if (currentWeapon == SelectedWeapon.Revolver)
         {
             bulletScript.bulletDamage = 34; 
             ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
             if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, RevolverRecoil)); 
         }
-        else if (currentWeapon == SelectedWeapon.Knife)
+        if (currentWeapon == SelectedWeapon.Knife)
         {
-            bulletScript.bulletDamage = 25; 
+            bulletScript.bulletDamage = 20; 
             ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
             if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, KnifeRecoil)); 
+        }
+        if (currentWeapon == SelectedWeapon.Axe)
+        {
+            bulletScript.bulletDamage = 50; 
+            ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
+            if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, AxeRecoil)); 
+        }
+        if (currentWeapon == SelectedWeapon.Sword)
+        {
+            bulletScript.bulletDamage = 40; 
+            ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
+            if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, SwordRecoil)); 
         }
 
         bullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);

@@ -25,6 +25,7 @@ public class EnemyBaseClass : MonoBehaviour
     public GameObject playerObj;
     public GameObject weaponObj;
     public GameObject deathParticlePrefab;
+    
     void Start()
     {
         playerObj = GameObject.FindWithTag("Player");
@@ -138,7 +139,7 @@ public class EnemyBaseClass : MonoBehaviour
         WeaponFire WeaponFire;
         WeaponFire = weaponObj.GetComponent<WeaponFire>();
 
-    if (WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Fists){
+    if (WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Fists || WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Knife ){
         
     float roll = Random.value; // Generates a random float between 0.0 and 1.0
 
@@ -167,8 +168,6 @@ public class EnemyBaseClass : MonoBehaviour
         ).normalized;
 
         itemRb.AddForce(randomDir * scatterForce, ForceMode.Impulse);
-        //particles when items drop
-        Instantiate(deathParticlePrefab, spawnPos, Quaternion.identity);
         
     }
     
