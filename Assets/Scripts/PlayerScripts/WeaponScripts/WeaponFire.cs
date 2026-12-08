@@ -184,7 +184,7 @@ public class WeaponFire : MonoBehaviour
             bulletLifetime = 0.1f;
             FireDelay = 0.30f;
             FireDelayAfter = 0.35f;
-            bulletSize = 0.1f;
+            bulletSize = 0.2f;
         }
         if (currentWeapon == SelectedWeapon.Revolver)
         {
@@ -224,7 +224,7 @@ public class WeaponFire : MonoBehaviour
             bulletLifetime = 0.1f; // 
             FireDelay = 0.30f;
             FireDelayAfter = 0.9f;
-            bulletSize = 0.15f;
+            bulletSize = 0.1f;
         }
         if (currentWeapon == SelectedWeapon.Axe)
         {
@@ -244,7 +244,7 @@ public class WeaponFire : MonoBehaviour
             bulletLifetime = 0.1f; 
             FireDelay = 0.40f; 
             FireDelayAfter = 1.2f;
-            bulletSize = 0.3f;
+            bulletSize = 0.15f;
         }
         if (currentWeapon == SelectedWeapon.Sword)
         {
@@ -264,7 +264,7 @@ public class WeaponFire : MonoBehaviour
             bulletLifetime = 0.11f; 
             FireDelay = 0.40f; 
             FireDelayAfter = 1.2f;
-            bulletSize = 0.3f;
+            bulletSize = 0.15f;
         }
     }
 

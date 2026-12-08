@@ -25,9 +25,11 @@ public class EnemyBaseClass : MonoBehaviour
     public GameObject playerObj;
     public GameObject weaponObj;
     public GameObject deathParticlePrefab;
-    
+    public bool isStunned = false;
+    float stunDuration = 0.2f;
     void Start()
     {
+        
         playerObj = GameObject.FindWithTag("Player");
         playerHealthScript = playerObj.GetComponent<PlayerHealth>();
         currentHealth = maxHealth;
@@ -49,7 +51,7 @@ public class EnemyBaseClass : MonoBehaviour
     }
    // public int counter = 1;
     void Update(){
-        if (hasSeenPlayer){
+        if (hasSeenPlayer && !isStunned){
             
             agent.SetDestination(playerTransform.position);
 
@@ -90,10 +92,14 @@ public class EnemyBaseClass : MonoBehaviour
        
         int finalDamage = isHeadshot ? damage * HeadShotModifier : damage;
         currentHealth -= finalDamage;
-
         
-        TriggerFlash();
+        
+       //TriggerFlash(); 
 
+        // stoppig the enemy when hit otherwise it feels like its just running through you
+        StartCoroutine(Stun(stunDuration));
+
+        // deth
         if (currentHealth <= 0)
         {
             Die();
@@ -139,7 +145,7 @@ public class EnemyBaseClass : MonoBehaviour
         WeaponFire WeaponFire;
         WeaponFire = weaponObj.GetComponent<WeaponFire>();
 
-    if (WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Fists || WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Knife ){
+    if (WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Fists || WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Knife || WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Axe || WeaponFire.currentWeapon == WeaponFire.SelectedWeapon.Sword){
         
     float roll = Random.value; // Generates a random float between 0.0 and 1.0
 
@@ -170,8 +176,16 @@ public class EnemyBaseClass : MonoBehaviour
         itemRb.AddForce(randomDir * scatterForce, ForceMode.Impulse);
         
     }
-    
+
 
     Destroy(gameObject);
+    }
+    
+    private IEnumerator Stun(float duration)
+    {
+        isStunned = true;
+        yield return new WaitForSeconds(duration);
+        isStunned = false;
+        
     }
 }

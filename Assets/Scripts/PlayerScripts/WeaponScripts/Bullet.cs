@@ -21,11 +21,17 @@ public class Bullet : MonoBehaviour
             if (bloodDecalPrefab != null && collision.contacts.Length > 0)
             {
                 ContactPoint contact = collision.contacts[0];
-                Vector3 spawnPos = contact.point + (contact.normal * 0.005f);
+                Vector3 spawnPos = contact.point + (contact.normal * 0.02f);
                 Quaternion spawnRot = Quaternion.FromToRotation(Vector3.back, contact.normal);
                
                 GameObject blood = Instantiate(bloodDecalPrefab, spawnPos, spawnRot);
-                //blood.transform.SetParent(collision.transform);
+                blood.transform.SetParent(collision.transform);
+                // one without parent so after enemy death blood still exists
+                contact = collision.contacts[0];
+                spawnPos = contact.point + (contact.normal * 0.02f);
+                spawnRot = Quaternion.FromToRotation(Vector3.back, contact.normal);
+               
+                blood = Instantiate(bloodDecalPrefab, spawnPos, spawnRot);
             }
         }
         else
