@@ -11,14 +11,17 @@ public class WeaponFire : MonoBehaviour
     public GameObject Sword;
     public GameObject Axe;
     public GameObject AssaultRifle;
+    public GameObject Shotgun;
+    public GameObject RPG;
 
     public Animator knifeAnimator;
     public Animator fistsAnimator;
     public Animator revolverAnimator;
     public Animator swordAnimator;
     public Animator assaultRifleAnimator;
+    public Animator shotgunAnimator;
+    public Animator rpgAnimator;
 
-    
     public Animator axeAnimator;
     public GameObject bulletPrefab;
     public Transform bulletSpawn;
@@ -36,22 +39,30 @@ public class WeaponFire : MonoBehaviour
     public float reloadDropAmount = 0.2f;
     public float switchDuration = 0.15f;  
     
-    public enum SelectedWeapon { Fists, Revolver, Knife, Axe, Sword, AssaultRifle }
+    public enum SelectedWeapon { Fists, Revolver, Knife, Axe, Sword, AssaultRifle, Shotgun, RPG }
     public SelectedWeapon currentWeapon = SelectedWeapon.Fists;
     
-    public int RifleBullets = 0;
+    public int RifleBullets = 30;
     public int RevolverBullets = 6;
+    public int ShotgunBullets = 2;
+    public int RPGBullets = 1;
     public int revolver_ammo = 48;
     public int rifle_ammo = 90;
-    public int shotgun_ammo = 0;
-    public int rockets = 0;
+    public int shotgun_ammo = 12;
+    public int rockets = 12;
     
     float revolverReloadDuration = 0.30f;
-    float rifleReloadDuration = 3f;
+    float rifleReloadDuration = 2f;
+    float shotgunReloadDuration = 1f;
+    float rpgReloadDuration = 2.5f;
+    private float rifleFireCooldown = 0f;
+
     private bool isReloading = false;
     float RevolverRecoil = 1.5f;
-    float RifleRecoil = 1f;
-    float PunchRecoil = 0.3f;
+    float RifleRecoil = 0.7f;
+    float ShotgunRecoil = 2.0f;
+    float RPGRecoil = 3.0f;
+    float PunchRecoil = 0.2f;
     float KnifeRecoil = 0.1f;
     float AxeRecoil = 1f;
     float SwordRecoil = 0.5f;
@@ -63,12 +74,15 @@ public class WeaponFire : MonoBehaviour
     void Start()
     {
         originalHandPos = Hand.transform.localPosition;
-        ApplyWeaponStats(currentWeapon); // Applies stats for initial weapon on start
+        ApplyWeaponStats(currentWeapon);
     }
     
     void Update()
-    {
-        // Check animation playing based on current weapon
+    {   
+        if (rifleFireCooldown > 0f)
+        {
+            rifleFireCooldown -= Time.deltaTime;
+        }
         if (currentWeapon == SelectedWeapon.Fists)
         {
             bool isPunchingState = fistsAnimator.GetCurrentAnimatorStateInfo(0).IsName("Punching");
@@ -99,8 +113,17 @@ public class WeaponFire : MonoBehaviour
             bool isRifleState = assaultRifleAnimator.GetCurrentAnimatorStateInfo(0).IsName("Firing");
             isPlaying = assaultRifleAnimator.IsInTransition(0) || (isRifleState && assaultRifleAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < FireDelayAfter);
         }
+        else if (currentWeapon == SelectedWeapon.Shotgun)
+        {
+            bool isShotgunState = shotgunAnimator.GetCurrentAnimatorStateInfo(0).IsName("ShotgunShoot");
+            isPlaying = shotgunAnimator.IsInTransition(0) || (isShotgunState && shotgunAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < FireDelayAfter);
+        }
+        else if (currentWeapon == SelectedWeapon.RPG)
+        {
+            bool isRPGState = rpgAnimator.GetCurrentAnimatorStateInfo(0).IsName("RPGShoot");
+            isPlaying = rpgAnimator.IsInTransition(0) || (isRPGState && rpgAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < FireDelayAfter);
+        }
 
-        // Weapon Switching
         if (!isSwitching && !isReloading)
         {
             if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 0 && currentWeapon != SelectedWeapon.Fists)
@@ -130,6 +153,16 @@ public class WeaponFire : MonoBehaviour
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.AssaultRifle));
             }
 
+            if (Keyboard.current.digit4Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Shotgun)
+            {
+                StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Shotgun));
+            }
+
+            if (Keyboard.current.digit5Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.RPG)
+            {
+                StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.RPG));
+            }
+
             if (Keyboard.current.tabKey.wasPressedThisFrame)
             {
                 if (MeleeWeaponWheel == MeleeWeaponCount)
@@ -143,12 +176,11 @@ public class WeaponFire : MonoBehaviour
             }
         }
 
-        // Firing now supports holding left-click on automatic rifle - gay, doesnt work still
         bool fireInput = isAutomatic
             ? Mouse.current.leftButton.isPressed
             : Mouse.current.leftButton.wasPressedThisFrame;
 
-        if (fireInput && !isPlaying && !isSwitching && !isReloading)
+        if (fireInput && !isPlaying && !isSwitching && !isReloading && rifleFireCooldown <= 0f)
         {
             if (currentWeapon == SelectedWeapon.Fists)
             {
@@ -165,10 +197,11 @@ public class WeaponFire : MonoBehaviour
             {
                 if (RevolverBullets > 0)
                 {
+                    RevolverBullets--;
                     revolverAnimator.SetTrigger("Fire");
                     StartCoroutine(FireWithDelay(FireDelay));
                 }
-                else if (revolver_ammo > 0)
+                else if (revolver_ammo > 0 && !isReloading)
                 {
                     StartCoroutine(ReloadRevolver());
                 }
@@ -177,12 +210,40 @@ public class WeaponFire : MonoBehaviour
             {
                 if (RifleBullets > 0)
                 {
+                    rifleFireCooldown = FireDelay;
+                    RifleBullets--;
                     assaultRifleAnimator.SetTrigger("Fire");
                     StartCoroutine(FireWithDelay(FireDelay));
                 }
-                else if (rifle_ammo > 0)
+                else if (rifle_ammo > 0 && !isReloading)
                 {
                     StartCoroutine(ReloadAssaultRifle());
+                }
+            }
+            if (currentWeapon == SelectedWeapon.Shotgun)
+            {
+                if (ShotgunBullets > 0)
+                {
+                    ShotgunBullets--;
+                    shotgunAnimator.SetTrigger("Fire");
+                    StartCoroutine(FireWithDelay(FireDelay));
+                }
+                else if (shotgun_ammo > 0 && !isReloading)
+                {
+                    StartCoroutine(ReloadShotgun());
+                }
+            }
+            if (currentWeapon == SelectedWeapon.RPG)
+            {
+                if (RPGBullets > 0)
+                {
+                    RPGBullets--;
+                    rpgAnimator.SetTrigger("Fire");
+                    StartCoroutine(FireWithDelay(FireDelay));
+                }
+                else if (rockets > 0 && !isReloading)
+                {
+                    StartCoroutine(ReloadRPG());
                 }
             }
             if (currentWeapon == SelectedWeapon.Axe)
@@ -197,16 +258,23 @@ public class WeaponFire : MonoBehaviour
             }
         }
 
-        // Reloading
         if (Keyboard.current.rKey.wasPressedThisFrame && !isSwitching && !isReloading && !isPlaying)
         {
-            if (currentWeapon == SelectedWeapon.Revolver)
+            if (currentWeapon == SelectedWeapon.Revolver && revolver_ammo > 0)
             {
                 StartCoroutine(ReloadRevolver());
             }
-            else if (currentWeapon == SelectedWeapon.AssaultRifle)
+            else if (currentWeapon == SelectedWeapon.AssaultRifle && rifle_ammo > 0)
             {
                 StartCoroutine(ReloadAssaultRifle());
+            }
+            else if (currentWeapon == SelectedWeapon.Shotgun && shotgun_ammo > 0)
+            {
+                StartCoroutine(ReloadShotgun());
+            }
+            else if (currentWeapon == SelectedWeapon.RPG && rockets > 0)
+            {
+                StartCoroutine(ReloadRPG());
             }
         }
     }
@@ -217,12 +285,15 @@ public class WeaponFire : MonoBehaviour
 
         if (currentWeapon == SelectedWeapon.Fists)
         {
+            isAutomatic = false;
             Fists.SetActive(true);
             Revolver.SetActive(false);
             Knife.SetActive(false);
             Axe.SetActive(false);
             Sword.SetActive(false);
             AssaultRifle.SetActive(false);
+            Shotgun.SetActive(false);
+            RPG.SetActive(false);
 
             fistsAnimator.SetBool("Fists", true);
             revolverAnimator.SetBool("Revolver", false);
@@ -230,6 +301,8 @@ public class WeaponFire : MonoBehaviour
             axeAnimator.SetBool("Axe", false);
             swordAnimator.SetBool("Sword", false);
             assaultRifleAnimator.SetBool("AssaultRifle",false);
+            shotgunAnimator.SetBool("Shotgun", false);
+            rpgAnimator.SetBool("RPG", false);
 
             bulletVelocity = 5f; 
             bulletLifetime = 0.05f;
@@ -239,12 +312,15 @@ public class WeaponFire : MonoBehaviour
         }
         if (currentWeapon == SelectedWeapon.Revolver)
         {
+            isAutomatic = false;
             Fists.SetActive(false);
             Revolver.SetActive(true);
             Knife.SetActive(false);
             Axe.SetActive(false);
             Sword.SetActive(false);
             AssaultRifle.SetActive(false);
+            Shotgun.SetActive(false);
+            RPG.SetActive(false);
 
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", true);
@@ -252,6 +328,8 @@ public class WeaponFire : MonoBehaviour
             axeAnimator.SetBool("Axe", false);
             swordAnimator.SetBool("Sword", false);
             assaultRifleAnimator.SetBool("AssaultRifle",false);
+            shotgunAnimator.SetBool("Shotgun", false);
+            rpgAnimator.SetBool("RPG", false);
 
             bulletVelocity = 20f; 
             bulletLifetime = 1.2f;
@@ -261,12 +339,15 @@ public class WeaponFire : MonoBehaviour
         }
         if (currentWeapon == SelectedWeapon.Knife)
         {
+            isAutomatic = false;
             Fists.SetActive(false);
             Revolver.SetActive(false);
             Knife.SetActive(true);
             Axe.SetActive(false);
             Sword.SetActive(false);
             AssaultRifle.SetActive(false);
+            Shotgun.SetActive(false);
+            RPG.SetActive(false);
 
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", false);
@@ -275,21 +356,26 @@ public class WeaponFire : MonoBehaviour
             swordAnimator.SetBool("Sword", false);
             
             assaultRifleAnimator.SetBool("AssaultRifle",false);
+            shotgunAnimator.SetBool("Shotgun", false);
+            rpgAnimator.SetBool("RPG", false);
 
             bulletVelocity = 5f; 
-            bulletLifetime = 0.05f; // 
+            bulletLifetime = 0.05f;
             FireDelay = 0.30f;
             FireDelayAfter = 0.9f;
             bulletSize = 0.1f;
         }
         if (currentWeapon == SelectedWeapon.Axe)
         {
+            isAutomatic = false;
             Fists.SetActive(false);
             Revolver.SetActive(false);
             Knife.SetActive(false);
             Axe.SetActive(true);
             Sword.SetActive(false);
             AssaultRifle.SetActive(false);
+            Shotgun.SetActive(false);
+            RPG.SetActive(false);
 
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", false);
@@ -297,6 +383,8 @@ public class WeaponFire : MonoBehaviour
             axeAnimator.SetBool("Axe", true);
             swordAnimator.SetBool("Sword", false);
             assaultRifleAnimator.SetBool("AssaultRifle",false);
+            shotgunAnimator.SetBool("Shotgun", false);
+            rpgAnimator.SetBool("RPG", false);
 
             bulletVelocity = 5f; 
             bulletLifetime = 0.05f; 
@@ -306,12 +394,15 @@ public class WeaponFire : MonoBehaviour
         }
         if (currentWeapon == SelectedWeapon.Sword)
         {
+            isAutomatic = false;
             Fists.SetActive(false);
             Revolver.SetActive(false);
             Knife.SetActive(false);
             AssaultRifle.SetActive(false);
             Axe.SetActive(false);
             Sword.SetActive(true);
+            Shotgun.SetActive(false);
+            RPG.SetActive(false);
 
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", false);
@@ -319,6 +410,8 @@ public class WeaponFire : MonoBehaviour
             axeAnimator.SetBool("Axe", false);
             swordAnimator.SetBool("Sword",true);
             assaultRifleAnimator.SetBool("AssaultRifle",false);
+            shotgunAnimator.SetBool("Shotgun", false);
+            rpgAnimator.SetBool("RPG", false);
             
             bulletVelocity = 5f; 
             bulletLifetime = 0.05f; 
@@ -328,13 +421,15 @@ public class WeaponFire : MonoBehaviour
         }
         if (currentWeapon == SelectedWeapon.AssaultRifle)
         {
-
+            isAutomatic = true;
             Fists.SetActive(false);
             Revolver.SetActive(false);
             AssaultRifle.SetActive(true);
             Knife.SetActive(false);
             Axe.SetActive(false);
             Sword.SetActive(false);
+            Shotgun.SetActive(false);
+            RPG.SetActive(false);
 
             assaultRifleAnimator.SetBool("AssaultRifle",true);
             fistsAnimator.SetBool("Fists", false);
@@ -342,12 +437,68 @@ public class WeaponFire : MonoBehaviour
             knifeAnimator.SetBool("Knife", false);
             axeAnimator.SetBool("Axe", false);
             swordAnimator.SetBool("Sword", false);
+            shotgunAnimator.SetBool("Shotgun", false);
+            rpgAnimator.SetBool("RPG", false);
 
             bulletVelocity = 20f; 
             bulletLifetime = 1.2f;
             FireDelay = 0.10f;
-            FireDelayAfter = 0.75f;
+            FireDelayAfter = 0.4f;
             bulletSize = 0.3f;
+        }
+        if (currentWeapon == SelectedWeapon.Shotgun)
+        {
+            isAutomatic = false;
+            Fists.SetActive(false);
+            Revolver.SetActive(false);
+            AssaultRifle.SetActive(false);
+            Knife.SetActive(false);
+            Axe.SetActive(false);
+            Sword.SetActive(false);
+            Shotgun.SetActive(true);
+            RPG.SetActive(false);
+
+            shotgunAnimator.SetBool("Shotgun", true);
+            assaultRifleAnimator.SetBool("AssaultRifle", false);
+            fistsAnimator.SetBool("Fists", false);
+            revolverAnimator.SetBool("Revolver", false);
+            knifeAnimator.SetBool("Knife", false);
+            axeAnimator.SetBool("Axe", false);
+            swordAnimator.SetBool("Sword", false);
+            rpgAnimator.SetBool("RPG", false);
+
+            bulletVelocity = 25f;
+            bulletLifetime = 0.35f;
+            FireDelay = 0.15f;
+            FireDelayAfter = 0.85f;
+            bulletSize = 0.35f;
+        }
+        if (currentWeapon == SelectedWeapon.RPG)
+        {
+            isAutomatic = false;
+            Fists.SetActive(false);
+            Revolver.SetActive(false);
+            AssaultRifle.SetActive(false);
+            Knife.SetActive(false);
+            Axe.SetActive(false);
+            Sword.SetActive(false);
+            Shotgun.SetActive(false);
+            RPG.SetActive(true);
+
+            rpgAnimator.SetBool("RPG", true);
+            shotgunAnimator.SetBool("Shotgun", false);
+            assaultRifleAnimator.SetBool("AssaultRifle", false);
+            fistsAnimator.SetBool("Fists", false);
+            revolverAnimator.SetBool("Revolver", false);
+            knifeAnimator.SetBool("Knife", false);
+            axeAnimator.SetBool("Axe", false);
+            swordAnimator.SetBool("Sword", false);
+
+            bulletVelocity = 25f;
+            bulletLifetime = 0.35f;
+            FireDelay = 0.25f;
+            FireDelayAfter = 0.85f;
+            bulletSize = 0.35f;
         }
 
     }
@@ -424,19 +575,82 @@ public class WeaponFire : MonoBehaviour
         isReloading = false;
     }
 
+    private IEnumerator ReloadShotgun()
+    {
+        if (ShotgunBullets == 2) {
+            yield break;
+        }
+        isReloading = true;
+        Vector3 targetPos = originalHandPos - new Vector3(0, reloadDropAmount, 0);
+        float elapsed = 0f;
+
+        while (elapsed < shotgunReloadDuration)
+        {
+            Hand.transform.localPosition = Vector3.Lerp(originalHandPos, targetPos, elapsed / shotgunReloadDuration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        Hand.transform.localPosition = targetPos;
+
+        while (ShotgunBullets < 2 && shotgun_ammo > 0)
+        {
+            shotgun_ammo--;
+            ShotgunBullets++;
+        }
+
+        elapsed = 0f;
+        while (elapsed < shotgunReloadDuration)
+        {
+            Hand.transform.localPosition = Vector3.Lerp(targetPos, originalHandPos, elapsed / shotgunReloadDuration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        Hand.transform.localPosition = originalHandPos;
+
+        isReloading = false;
+    }
+
+    private IEnumerator ReloadRPG()
+    {
+        if (RPGBullets == 1) {
+            yield break;
+        }
+        isReloading = true;
+        Vector3 targetPos = originalHandPos - new Vector3(0, reloadDropAmount, 0);
+        float elapsed = 0f;
+
+        while (elapsed < rpgReloadDuration)
+        {
+            Hand.transform.localPosition = Vector3.Lerp(originalHandPos, targetPos, elapsed / rpgReloadDuration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        Hand.transform.localPosition = targetPos;
+
+        while (RPGBullets < 1 && rockets > 0)
+        {
+            rockets--;
+            RPGBullets++;
+        }
+
+        elapsed = 0f;
+        while (elapsed < rpgReloadDuration)
+        {
+            Hand.transform.localPosition = Vector3.Lerp(targetPos, originalHandPos, elapsed / rpgReloadDuration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        Hand.transform.localPosition = originalHandPos;
+
+        isReloading = false;
+    }
+
 
     private IEnumerator FireWithDelay(float delay)
     {
         yield return new WaitForSeconds(delay);
         FireWeapon();
-        if (currentWeapon == SelectedWeapon.Revolver)
-        {
-            RevolverBullets--;
-        }
-        if (currentWeapon == SelectedWeapon.AssaultRifle)
-        {
-            RifleBullets--;
-        }
+       
     }
 
     void FireWeapon()
@@ -453,6 +667,14 @@ public class WeaponFire : MonoBehaviour
             if (trail != null) trail.enabled = true;
         }
         if (currentWeapon == SelectedWeapon.AssaultRifle){
+            TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
+            if (trail != null) trail.enabled = true;
+        }
+        if (currentWeapon == SelectedWeapon.Shotgun){
+            TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
+            if (trail != null) trail.enabled = true;
+        }
+        if (currentWeapon == SelectedWeapon.RPG){
             TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
             if (trail != null) trail.enabled = true;
         }
@@ -487,6 +709,18 @@ public class WeaponFire : MonoBehaviour
             bulletScript.bulletDamage = 15; 
             ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
             if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, RifleRecoil)); 
+        }
+        if (currentWeapon == SelectedWeapon.Shotgun)
+        {
+            bulletScript.bulletDamage = 50;
+            ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
+            if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, ShotgunRecoil));
+        }
+        if (currentWeapon == SelectedWeapon.RPG)
+        {
+            bulletScript.bulletDamage = 50;
+            ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
+            if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, RPGRecoil));
         }
         if (currentWeapon == SelectedWeapon.Knife)
         {
