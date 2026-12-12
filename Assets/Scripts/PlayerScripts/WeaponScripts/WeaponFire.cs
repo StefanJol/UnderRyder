@@ -468,7 +468,7 @@ public class WeaponFire : MonoBehaviour
             rpgAnimator.SetBool("RPG", false);
 
             bulletVelocity = 25f;
-            bulletLifetime = 0.35f;
+            bulletLifetime = 0.07f;
             FireDelay = 0.15f;
             FireDelayAfter = 0.85f;
             bulletSize = 0.35f;
