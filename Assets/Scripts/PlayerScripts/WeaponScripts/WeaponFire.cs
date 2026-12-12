@@ -25,7 +25,9 @@ public class WeaponFire : MonoBehaviour
     public Animator axeAnimator;
     public GameObject bulletPrefab;
     public Transform bulletSpawn;
-    
+    public GameObject rocketPrefab;
+
+
     float bulletVelocity = 30f; 
     float bulletLifetime = 3f;
     float FireDelay = 0.30f;
@@ -494,8 +496,8 @@ public class WeaponFire : MonoBehaviour
             axeAnimator.SetBool("Axe", false);
             swordAnimator.SetBool("Sword", false);
 
-            bulletVelocity = 25f;
-            bulletLifetime = 0.35f;
+            bulletVelocity = 12f;
+            bulletLifetime = 1f;
             FireDelay = 0.25f;
             FireDelayAfter = 0.85f;
             bulletSize = 0.35f;
@@ -655,8 +657,20 @@ public class WeaponFire : MonoBehaviour
 
     void FireWeapon()
     {
+        if (currentWeapon == SelectedWeapon.RPG){
+        GameObject rocket = Instantiate(rocketPrefab, bulletSpawn.position, bulletSpawn.rotation);
+        rocket.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
+        
+        }else{
         GameObject bullet = Instantiate(bulletPrefab, bulletSpawn.position, Quaternion.identity);
         bullet.transform.localScale = Vector3.one * bulletSize;
+        bullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
+        StartCoroutine(DestroyBulletAfterTime(bullet, bulletLifetime));
+        
+       
+
+        
+        
         
         if (currentWeapon == SelectedWeapon.Fists){
             TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
@@ -674,10 +688,7 @@ public class WeaponFire : MonoBehaviour
             TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
             if (trail != null) trail.enabled = true;
         }
-        if (currentWeapon == SelectedWeapon.RPG){
-            TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
-            if (trail != null) trail.enabled = true;
-        }
+        
         if (currentWeapon == SelectedWeapon.Knife){
             TrailRenderer trail = bullet.GetComponentInChildren<TrailRenderer>();
             if (trail != null) trail.enabled = false;
@@ -741,8 +752,12 @@ public class WeaponFire : MonoBehaviour
             if (shakeScript != null) StartCoroutine(shakeScript.Shake(0.12f, SwordRecoil)); 
         }
 
-        bullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
-        StartCoroutine(DestroyBulletAfterTime(bullet, bulletLifetime));
+        }
+       
+            
+            
+            
+            
     }
 
     private IEnumerator DestroyBulletAfterTime(GameObject bullet, float timeUntilDelete)
