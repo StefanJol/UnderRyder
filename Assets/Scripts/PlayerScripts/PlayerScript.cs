@@ -12,7 +12,7 @@ public class PlayerScript : MonoBehaviour
     public float gravity = -20f;
     public float runSpeed = 6f;
     //Dash variables
-    private int dashCounter = 3;
+    public int dashCounter = 3;
     public float dashRechargeTimer = 2f;
     private float dashTimer = 0f;
     private bool isRechargingDash = false;
