@@ -4,7 +4,7 @@ using System.Collections;
 
 public class WeaponFire : MonoBehaviour
 {
-    
+    public GameObject MotorcycleLight;
     public GameObject CameraHolder;
     public GameObject Fists;
     public GameObject Revolver;
@@ -30,7 +30,7 @@ public class WeaponFire : MonoBehaviour
     public Transform bulletSpawn;
     public GameObject rocketPrefab;
 
-
+    bool LightOn = false;
     float bulletVelocity = 30f; 
     float bulletLifetime = 3f;
     float FireDelay = 0.30f;
@@ -84,6 +84,20 @@ public class WeaponFire : MonoBehaviour
     
     void Update()
     {   
+        if (currentWeapon == SelectedWeapon.Motorcycle && Mouse.current.leftButton.wasPressedThisFrame) {
+            LightOn = !LightOn;
+            MotorcycleLight.SetActive(LightOn);
+        };
+        if (currentWeapon != SelectedWeapon.Motorcycle){
+            LightOn = false;
+            MotorcycleLight.SetActive(LightOn);
+        }
+        ///
+
+
+
+
+
         if (rifleFireCooldown > 0f)
         {
             rifleFireCooldown -= Time.deltaTime;
@@ -709,6 +723,8 @@ public class WeaponFire : MonoBehaviour
     void FireWeapon()
     {
         if (currentWeapon == SelectedWeapon.Motorcycle) return;
+
+        
 
         if (currentWeapon == SelectedWeapon.RPG){
         GameObject rocket = Instantiate(rocketPrefab, bulletSpawn.position, bulletSpawn.rotation);

@@ -14,7 +14,7 @@ public class PlayerHealth : MonoBehaviour
     public void TakeDamage(int damageAmount)
     {
         currentHealth -= damageAmount;
-        Debug.Log("Player took damage, Current health: " + currentHealth);
+        //Debug.Log("Player took damage, Current health: " + currentHealth);
          ScreenShake shakeScript = FindObjectOfType<ScreenShake>();
         StartCoroutine(shakeScript.Shake(0.12f, DamageShake )); 
         damageEffect.TriggerDamageFlash();

@@ -34,6 +34,8 @@ public class FirstPersonCam : MonoBehaviour
     public float weaponSmooth = 10f;      // How smoothly the weapon moves/returns
     private float weaponBobTimer = 0f;
     private Vector3 weaponInitialPos;
+    // Motorcycle shit
+    float bikeTurnMultiplier = 0.13f;
     void Start()
     {
         // Lock Cursor temp
@@ -82,7 +84,14 @@ public class FirstPersonCam : MonoBehaviour
         // Rotate the player body left and right
         if (playerBody != null)
         {
-            playerBody.Rotate(Vector3.up * mouseX);
+            float turnAmount = mouseX;
+            if (WeaponScript.currentWeapon == WeaponFire.SelectedWeapon.Motorcycle)
+            {
+                turnAmount *= bikeTurnMultiplier;
+                xRotation = Mathf.Lerp(xRotation, 0f, 10f * Time.deltaTime);
+                if (Mathf.Abs(xRotation) < 0.01f) xRotation = 0f;
+            }
+            playerBody.Rotate(Vector3.up * turnAmount);
         }
     }
 

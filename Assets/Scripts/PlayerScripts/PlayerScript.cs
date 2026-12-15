@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.InputSystem;
 public class PlayerScript : MonoBehaviour
 {
     public GameObject Motorcycle;
@@ -26,7 +27,12 @@ public class PlayerScript : MonoBehaviour
     private bool touchingWall = false;
     private string currentTouchedWall;
     private string lastTouchedWall;
-    
+    // motorcycle movement
+    float throttle = 0;
+    float maxThrottle = 12f;
+    float minThrottle = -2f;
+    float leanSpeed = 1.5f;
+    float leanInput = 0f;
 void Awake() {
     controller = GetComponent<CharacterController>();
     controls = new PlayerControls();
@@ -39,9 +45,6 @@ void OnDisable() { controls.Gameplay.Disable(); }
 
 void Update() {
     touchingWall = false;
-    // WASD Movement
-    move = controls.Gameplay.Move.ReadValue<Vector2>();
-    Vector3 moveDir = transform.right * move.x + transform.forward * move.y;
     Vector3 horizontalVel = new Vector3(controller.velocity.x, 0f, controller.velocity.z);
     bool isMoving = horizontalVel.magnitude > 0.1f;
     if (WeaponScript.currentWeapon == WeaponFire.SelectedWeapon.Motorcycle && isMoving){
@@ -49,6 +52,19 @@ void Update() {
              }else{
                 MotorcycleAnimator.SetBool("isMoving",false);
              }
+    
+    // Movement if motorcycle not equipped
+    if (WeaponScript.currentWeapon != WeaponFire.SelectedWeapon.Motorcycle)
+    {
+    // WASD Movement
+    throttle = 0f;
+    leanInput = 0f;
+    move = controls.Gameplay.Move.ReadValue<Vector2>();
+    Vector3 moveDir = transform.right * move.x + transform.forward * move.y;
+    
+    
+    
+
     // Applying Movement to Guy
      if (dashTimer > 0f)
         {
@@ -74,6 +90,36 @@ void Update() {
              
             controller.Move((moveDir * runSpeed + velocity) * Time.deltaTime);
         }
+    }else {
+            // Movement if motorcycle is equipped
+            
+            if (Keyboard.current.wKey.isPressed && throttle < maxThrottle) throttle += 0.04f;
+            if (Keyboard.current.sKey.isPressed && throttle > minThrottle && throttle < 1f) throttle -= 0.1f;
+            if (Keyboard.current.aKey.isPressed && leanInput > -leanSpeed && isMoving) leanInput -= 0.2f;
+            if (Keyboard.current.dKey.isPressed && leanInput < leanSpeed && isMoving) leanInput += 0.2f;
+            if (Keyboard.current.leftShiftKey.isPressed) {
+                if (throttle > 0)
+                {
+                    throttle -= 0.1f;
+                }
+                if (throttle < 0)
+                {
+                    throttle += 0.02f;
+                }
+            }
+            // Apply gravity
+            velocity.y += gravity * Time.deltaTime;
+            if (leanInput > 0)
+            {
+                leanInput-=0.05f;
+            }
+            if (leanInput < 0)
+            {
+                leanInput+=0.05f;
+            }
+            controller.Move((transform.forward * throttle + velocity + transform.right * leanInput) * Time.deltaTime);
+            Debug.Log(throttle);
+    }
 }
 
 

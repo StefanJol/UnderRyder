@@ -6,7 +6,7 @@ public class Rocket : MonoBehaviour
     public float maxLifetime = 5f;
     public GameObject explosionPrefab;
     public GameObject explosionMarkPrefab;
-    public float markSurfaceOffset = 0.02f;
+    public float markSurfaceOffset = 3f;
 
     public Rigidbody rb;
     private bool hasDetonated = false;
