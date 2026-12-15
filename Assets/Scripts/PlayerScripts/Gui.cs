@@ -11,9 +11,13 @@ public class PlayerHUD : MonoBehaviour
     public int maxHealth = 100;
     public int currentHealth = 100;
 
+    public Image dash1Container;
+    public Image dash2Container;
+    public Image dash3Container;
     public Image dash1Fill;
     public Image dash2Fill;
     public Image dash3Fill;
+    public Image dashLine;
     public int dashCounter = 3;
 
     public TMP_Text moneyText;
@@ -35,6 +39,24 @@ public class PlayerHUD : MonoBehaviour
 
         if (playerMovement.dashCounter >= 3) dash3Fill.fillAmount = 1f;
         else dash3Fill.fillAmount = 0f;
+
+        if (weaponFire.currentWeapon == WeaponFire.SelectedWeapon.Motorcycle){
+            dash1Fill.enabled = false;
+            dash2Fill.enabled = false;
+            dash3Fill.enabled = false;
+            dashLine.enabled = false;
+            dash1Container.enabled = false;
+            dash2Container.enabled = false;
+            dash3Container.enabled = false;
+        }else{
+            dash1Fill.enabled = true;
+            dash2Fill.enabled = true;
+            dash3Fill.enabled = true;
+            dashLine.enabled = true;
+            dash1Container.enabled = true;
+            dash2Container.enabled = true;
+            dash3Container.enabled = true;
+        }
 
         // Money
         moneyText.text = "$" + money;

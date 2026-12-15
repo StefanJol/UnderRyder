@@ -4,6 +4,7 @@ using System.Collections;
 
 public class WeaponFire : MonoBehaviour
 {
+    
     public GameObject CameraHolder;
     public GameObject Fists;
     public GameObject Revolver;
@@ -13,6 +14,7 @@ public class WeaponFire : MonoBehaviour
     public GameObject AssaultRifle;
     public GameObject Shotgun;
     public GameObject RPG;
+    public GameObject Motorcycle;
 
     public Animator knifeAnimator;
     public Animator fistsAnimator;
@@ -21,6 +23,7 @@ public class WeaponFire : MonoBehaviour
     public Animator assaultRifleAnimator;
     public Animator shotgunAnimator;
     public Animator rpgAnimator;
+    public Animator motorcycleAnimator;
 
     public Animator axeAnimator;
     public GameObject bulletPrefab;
@@ -41,7 +44,7 @@ public class WeaponFire : MonoBehaviour
     public float reloadDropAmount = 0.2f;
     public float switchDuration = 0.15f;  
     
-    public enum SelectedWeapon { Fists, Revolver, Knife, Axe, Sword, AssaultRifle, Shotgun, RPG }
+    public enum SelectedWeapon { Fists, Revolver, Knife, Axe, Sword, AssaultRifle, Shotgun, RPG, Motorcycle }
     public SelectedWeapon currentWeapon = SelectedWeapon.Fists;
     
     public int RifleBullets = 30;
@@ -125,6 +128,10 @@ public class WeaponFire : MonoBehaviour
             bool isRPGState = rpgAnimator.GetCurrentAnimatorStateInfo(0).IsName("RPGShoot");
             isPlaying = rpgAnimator.IsInTransition(0) || (isRPGState && rpgAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < FireDelayAfter);
         }
+        else if (currentWeapon == SelectedWeapon.Motorcycle)
+        {
+            isPlaying = false;
+        }
 
         if (!isSwitching && !isReloading)
         {
@@ -165,6 +172,11 @@ public class WeaponFire : MonoBehaviour
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.RPG));
             }
 
+            if (Keyboard.current.digit6Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Motorcycle)
+            {
+                StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Motorcycle));
+            }
+
             if (Keyboard.current.tabKey.wasPressedThisFrame)
             {
                 if (MeleeWeaponWheel == MeleeWeaponCount)
@@ -182,7 +194,7 @@ public class WeaponFire : MonoBehaviour
             ? Mouse.current.leftButton.isPressed
             : Mouse.current.leftButton.wasPressedThisFrame;
 
-        if (fireInput && !isPlaying && !isSwitching && !isReloading && rifleFireCooldown <= 0f)
+        if (fireInput && !isPlaying && !isSwitching && !isReloading && rifleFireCooldown <= 0f && currentWeapon != SelectedWeapon.Motorcycle)
         {
             if (currentWeapon == SelectedWeapon.Fists)
             {
@@ -296,6 +308,7 @@ public class WeaponFire : MonoBehaviour
             AssaultRifle.SetActive(false);
             Shotgun.SetActive(false);
             RPG.SetActive(false);
+            Motorcycle.SetActive(false);
 
             fistsAnimator.SetBool("Fists", true);
             revolverAnimator.SetBool("Revolver", false);
@@ -305,6 +318,7 @@ public class WeaponFire : MonoBehaviour
             assaultRifleAnimator.SetBool("AssaultRifle",false);
             shotgunAnimator.SetBool("Shotgun", false);
             rpgAnimator.SetBool("RPG", false);
+            motorcycleAnimator.SetBool("Motorcycle", false);
 
             bulletVelocity = 5f; 
             bulletLifetime = 0.05f;
@@ -323,6 +337,7 @@ public class WeaponFire : MonoBehaviour
             AssaultRifle.SetActive(false);
             Shotgun.SetActive(false);
             RPG.SetActive(false);
+            Motorcycle.SetActive(false);
 
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", true);
@@ -332,6 +347,7 @@ public class WeaponFire : MonoBehaviour
             assaultRifleAnimator.SetBool("AssaultRifle",false);
             shotgunAnimator.SetBool("Shotgun", false);
             rpgAnimator.SetBool("RPG", false);
+            motorcycleAnimator.SetBool("Motorcycle", false);
 
             bulletVelocity = 20f; 
             bulletLifetime = 1.2f;
@@ -350,6 +366,7 @@ public class WeaponFire : MonoBehaviour
             AssaultRifle.SetActive(false);
             Shotgun.SetActive(false);
             RPG.SetActive(false);
+            Motorcycle.SetActive(false);
 
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", false);
@@ -360,6 +377,7 @@ public class WeaponFire : MonoBehaviour
             assaultRifleAnimator.SetBool("AssaultRifle",false);
             shotgunAnimator.SetBool("Shotgun", false);
             rpgAnimator.SetBool("RPG", false);
+            motorcycleAnimator.SetBool("Motorcycle", false);
 
             bulletVelocity = 5f; 
             bulletLifetime = 0.05f;
@@ -378,6 +396,7 @@ public class WeaponFire : MonoBehaviour
             AssaultRifle.SetActive(false);
             Shotgun.SetActive(false);
             RPG.SetActive(false);
+            Motorcycle.SetActive(false);
 
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", false);
@@ -387,6 +406,7 @@ public class WeaponFire : MonoBehaviour
             assaultRifleAnimator.SetBool("AssaultRifle",false);
             shotgunAnimator.SetBool("Shotgun", false);
             rpgAnimator.SetBool("RPG", false);
+            motorcycleAnimator.SetBool("Motorcycle", false);
 
             bulletVelocity = 5f; 
             bulletLifetime = 0.05f; 
@@ -405,6 +425,7 @@ public class WeaponFire : MonoBehaviour
             Sword.SetActive(true);
             Shotgun.SetActive(false);
             RPG.SetActive(false);
+            Motorcycle.SetActive(false);
 
             fistsAnimator.SetBool("Fists", false);
             revolverAnimator.SetBool("Revolver", false);
@@ -414,6 +435,7 @@ public class WeaponFire : MonoBehaviour
             assaultRifleAnimator.SetBool("AssaultRifle",false);
             shotgunAnimator.SetBool("Shotgun", false);
             rpgAnimator.SetBool("RPG", false);
+            motorcycleAnimator.SetBool("Motorcycle", false);
             
             bulletVelocity = 5f; 
             bulletLifetime = 0.05f; 
@@ -432,6 +454,7 @@ public class WeaponFire : MonoBehaviour
             Sword.SetActive(false);
             Shotgun.SetActive(false);
             RPG.SetActive(false);
+            Motorcycle.SetActive(false);
 
             assaultRifleAnimator.SetBool("AssaultRifle",true);
             fistsAnimator.SetBool("Fists", false);
@@ -441,6 +464,7 @@ public class WeaponFire : MonoBehaviour
             swordAnimator.SetBool("Sword", false);
             shotgunAnimator.SetBool("Shotgun", false);
             rpgAnimator.SetBool("RPG", false);
+            motorcycleAnimator.SetBool("Motorcycle", false);
 
             bulletVelocity = 20f; 
             bulletLifetime = 1.2f;
@@ -459,6 +483,7 @@ public class WeaponFire : MonoBehaviour
             Sword.SetActive(false);
             Shotgun.SetActive(true);
             RPG.SetActive(false);
+            Motorcycle.SetActive(false);
 
             shotgunAnimator.SetBool("Shotgun", true);
             assaultRifleAnimator.SetBool("AssaultRifle", false);
@@ -468,6 +493,7 @@ public class WeaponFire : MonoBehaviour
             axeAnimator.SetBool("Axe", false);
             swordAnimator.SetBool("Sword", false);
             rpgAnimator.SetBool("RPG", false);
+            motorcycleAnimator.SetBool("Motorcycle", false);
 
             bulletVelocity = 25f;
             bulletLifetime = 0.07f;
@@ -486,6 +512,7 @@ public class WeaponFire : MonoBehaviour
             Sword.SetActive(false);
             Shotgun.SetActive(false);
             RPG.SetActive(true);
+            if (Motorcycle != null) Motorcycle.SetActive(false);
 
             rpgAnimator.SetBool("RPG", true);
             shotgunAnimator.SetBool("Shotgun", false);
@@ -495,12 +522,36 @@ public class WeaponFire : MonoBehaviour
             knifeAnimator.SetBool("Knife", false);
             axeAnimator.SetBool("Axe", false);
             swordAnimator.SetBool("Sword", false);
+            if (motorcycleAnimator != null) motorcycleAnimator.SetBool("Motorcycle", false);
 
             bulletVelocity = 12f;
             bulletLifetime = 1f;
             FireDelay = 0.25f;
             FireDelayAfter = 0.85f;
             bulletSize = 0.35f;
+        }
+        if (currentWeapon == SelectedWeapon.Motorcycle)
+        {
+            isAutomatic = false;
+            Fists.SetActive(false);
+            Revolver.SetActive(false);
+            AssaultRifle.SetActive(false);
+            Knife.SetActive(false);
+            Axe.SetActive(false);
+            Sword.SetActive(false);
+            Shotgun.SetActive(false);
+            RPG.SetActive(false);
+            if (Motorcycle != null) Motorcycle.SetActive(true);
+
+            if (motorcycleAnimator != null) motorcycleAnimator.SetBool("Motorcycle", true);
+            rpgAnimator.SetBool("RPG", false);
+            shotgunAnimator.SetBool("Shotgun", false);
+            assaultRifleAnimator.SetBool("AssaultRifle", false);
+            fistsAnimator.SetBool("Fists", false);
+            revolverAnimator.SetBool("Revolver", false);
+            knifeAnimator.SetBool("Knife", false);
+            axeAnimator.SetBool("Axe", false);
+            swordAnimator.SetBool("Sword", false);
         }
 
     }
@@ -657,6 +708,8 @@ public class WeaponFire : MonoBehaviour
 
     void FireWeapon()
     {
+        if (currentWeapon == SelectedWeapon.Motorcycle) return;
+
         if (currentWeapon == SelectedWeapon.RPG){
         GameObject rocket = Instantiate(rocketPrefab, bulletSpawn.position, bulletSpawn.rotation);
         rocket.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
@@ -798,3 +851,4 @@ public class WeaponFire : MonoBehaviour
         isSwitching = false;
     }
 }
+

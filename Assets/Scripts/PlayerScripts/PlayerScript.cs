@@ -2,7 +2,9 @@ using UnityEngine;
 using System.Collections;
 public class PlayerScript : MonoBehaviour
 {
-
+    public GameObject Motorcycle;
+    public Animator MotorcycleAnimator;
+    public WeaponFire WeaponScript;
    PlayerControls controls;          // the generated class
     Vector2 move;
     CharacterController controller;
@@ -40,7 +42,13 @@ void Update() {
     // WASD Movement
     move = controls.Gameplay.Move.ReadValue<Vector2>();
     Vector3 moveDir = transform.right * move.x + transform.forward * move.y;
-
+    Vector3 horizontalVel = new Vector3(controller.velocity.x, 0f, controller.velocity.z);
+    bool isMoving = horizontalVel.magnitude > 0.1f;
+    if (WeaponScript.currentWeapon == WeaponFire.SelectedWeapon.Motorcycle && isMoving){
+                MotorcycleAnimator.SetBool("isMoving",true);
+             }else{
+                MotorcycleAnimator.SetBool("isMoving",false);
+             }
     // Applying Movement to Guy
      if (dashTimer > 0f)
         {
@@ -63,6 +71,7 @@ void Update() {
         velocity.y += gravity * Time.deltaTime;
     }
              // Normal Movement application
+             
             controller.Move((moveDir * runSpeed + velocity) * Time.deltaTime);
         }
 }
@@ -70,12 +79,12 @@ void Update() {
 
 void Jump(){
 
-    if (controller.isGrounded ){
+    if (controller.isGrounded && WeaponScript.currentWeapon != WeaponFire.SelectedWeapon.Motorcycle){
         velocity.y = JumpStr;
         
         JumpsLeft = 1;
     }
-    if (touchingWall && JumpsLeft > 0)
+    if (touchingWall && JumpsLeft > 0 && WeaponScript.currentWeapon != WeaponFire.SelectedWeapon.Motorcycle)
     {
         velocity.y = JumpStr;
         JumpsLeft -= 1;
@@ -84,7 +93,7 @@ void Jump(){
 }
 
 void Dash(){
-       if (dashTimer <= 0f && dashCounter >=1)
+       if (dashTimer <= 0f && dashCounter >=1 && WeaponScript.currentWeapon != WeaponFire.SelectedWeapon.Motorcycle)
         {
             dashDir = transform.right * move.x + transform.forward * move.y;
             if (dashDir == Vector3.zero) dashDir = transform.forward; // forward direction - may change this later

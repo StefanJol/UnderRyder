@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 public class FirstPersonCam : MonoBehaviour
 {
-    
+    public WeaponFire WeaponScript;
     public Transform playerBody;
     public CharacterController controller;
     // Settings
@@ -104,7 +104,7 @@ public class FirstPersonCam : MonoBehaviour
 
         float targetY = defaultYPos + currentLandDip;
 
-        if (isMoving && isGrounded)
+        if (isMoving && isGrounded && WeaponScript.currentWeapon != WeaponFire.SelectedWeapon.Motorcycle)
         {
             bobTimer += Time.deltaTime * bobSpeed;
             targetY += Mathf.Sin(bobTimer) * bobAmount;
@@ -123,7 +123,7 @@ void HandleWeaponBob(bool isMoving)
     {
        Vector3 targetPos = weaponInitialPos;
 
-    if (isMoving)
+    if (isMoving && WeaponScript.currentWeapon != WeaponFire.SelectedWeapon.Motorcycle)
     {
         weaponBobTimer += Time.deltaTime * weaponBobSpeed;
         // actual fucking wizardry
