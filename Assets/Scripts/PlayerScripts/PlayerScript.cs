@@ -28,8 +28,8 @@ public class PlayerScript : MonoBehaviour
     private string currentTouchedWall;
     private string lastTouchedWall;
     // motorcycle movement
-    float throttle = 0;
-    float maxThrottle = 12f;
+    public float throttle = 0;
+    public float maxThrottle = 12f;
     float minThrottle = -2f;
     float leanSpeed = 1.5f;
     float leanInput = 0f;

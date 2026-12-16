@@ -11,6 +11,10 @@ public class PlayerHUD : MonoBehaviour
     public int maxHealth = 100;
     public int currentHealth = 100;
 
+    public Image SkullLit;
+    public Image Skulldeco;
+    public Image EmptyGauge;
+    public Image FilledGauge;
     public Image dash1Container;
     public Image dash2Container;
     public Image dash3Container;
@@ -26,7 +30,13 @@ public class PlayerHUD : MonoBehaviour
     public TMP_Text ammoText;
 
     void Update()
-    {
+    {   
+        if(weaponFire.LightOn == true && weaponFire.currentWeapon == WeaponFire.SelectedWeapon.Motorcycle)
+        {
+            SkullLit.enabled = true;
+        }else{
+            SkullLit.enabled = false;
+        }
         // Health bar
         healthBarFill.fillAmount = (float)healthScript.currentHealth / healthScript.maxHealth;
 
@@ -40,6 +50,8 @@ public class PlayerHUD : MonoBehaviour
         if (playerMovement.dashCounter >= 3) dash3Fill.fillAmount = 1f;
         else dash3Fill.fillAmount = 0f;
 
+        FilledGauge.fillAmount = playerMovement.throttle / playerMovement.maxThrottle;
+
         if (weaponFire.currentWeapon == WeaponFire.SelectedWeapon.Motorcycle){
             dash1Fill.enabled = false;
             dash2Fill.enabled = false;
@@ -48,6 +60,9 @@ public class PlayerHUD : MonoBehaviour
             dash1Container.enabled = false;
             dash2Container.enabled = false;
             dash3Container.enabled = false;
+            EmptyGauge.enabled = true;
+            FilledGauge.enabled = true;
+            Skulldeco.enabled = true;
         }else{
             dash1Fill.enabled = true;
             dash2Fill.enabled = true;
@@ -56,6 +71,10 @@ public class PlayerHUD : MonoBehaviour
             dash1Container.enabled = true;
             dash2Container.enabled = true;
             dash3Container.enabled = true;
+            EmptyGauge.enabled = false;
+            FilledGauge.enabled = false;
+            Skulldeco.enabled = false;
+            SkullLit.enabled = false;
         }
 
         // Money

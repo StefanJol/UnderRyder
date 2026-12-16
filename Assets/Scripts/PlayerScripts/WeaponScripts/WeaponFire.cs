@@ -15,6 +15,8 @@ public class WeaponFire : MonoBehaviour
     public GameObject Shotgun;
     public GameObject RPG;
     public GameObject Motorcycle;
+    public GameObject motorcyclePrefab;
+    public PlayerScript CheckMotorcycleSpeed;
 
     public Animator knifeAnimator;
     public Animator fistsAnimator;
@@ -30,7 +32,7 @@ public class WeaponFire : MonoBehaviour
     public Transform bulletSpawn;
     public GameObject rocketPrefab;
 
-    bool LightOn = false;
+    public bool LightOn = false;
     float bulletVelocity = 30f; 
     float bulletLifetime = 3f;
     float FireDelay = 0.30f;
@@ -186,9 +188,15 @@ public class WeaponFire : MonoBehaviour
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.RPG));
             }
 
-            if (Keyboard.current.digit6Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Motorcycle)
-            {
-                StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Motorcycle));
+        //    if (Keyboard.current.digit6Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Motorcycle)
+          //  {
+            //    StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Motorcycle));
+            //}
+
+            if( currentWeapon == SelectedWeapon.Motorcycle && Keyboard.current.spaceKey.wasPressedThisFrame && CheckMotorcycleSpeed.throttle < 1f){
+
+            Instantiate(motorcyclePrefab, transform.position, transform.rotation);
+            StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Revolver));
             }
 
             if (Keyboard.current.tabKey.wasPressedThisFrame)
@@ -568,6 +576,10 @@ public class WeaponFire : MonoBehaviour
             swordAnimator.SetBool("Sword", false);
         }
 
+    }
+
+    public void SwitchToMotorCycle(){
+        StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Motorcycle));
     }
 
     private IEnumerator ReloadRevolver()

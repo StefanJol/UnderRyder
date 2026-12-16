@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8483283cc2933cb4baf1c8991512718d
+guid: ec527f6d9b0db864c889ab51ef3d319c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4542965857060760468
-    second: Radiation Runner Pixel Motorcycle_0
+      213: -1527158789178979148
+    second: Empty Gauge_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Radiation Runner Pixel Motorcycle_0
+      name: Empty Gauge_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1774
-        height: 887
+        width: 709
+        height: 768
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c645a276f9424f0c0800000000000000
-      internalID: -4542965857060760468
+      spriteID: 4bc0f572c217ecae0800000000000000
+      internalID: -1527158789178979148
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Radiation Runner Pixel Motorcycle_0: -4542965857060760468
+      Empty Gauge_0: -1527158789178979148
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

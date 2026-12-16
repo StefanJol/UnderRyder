@@ -1,15 +1,15 @@
 fileFormatVersion: 2
-guid: b315f643670e62b479ea825bd66a4ac7
+guid: af6f8d6b7ca37e54a97b75e1abd80229
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8503217248686671850
-    second: Animated Pixel Motorcycle Engine Frames-2_0
+      213: 5308451747233082714
+    second: frame_03_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -40,13 +40,13 @@ TextureImporter:
     filterMode: 0
     aniso: 1
     mipBias: 0
-    wrapU: 0
-    wrapV: 0
+    wrapU: 1
+    wrapV: 1
     wrapW: 0
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 0
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -55,7 +55,7 @@ TextureImporter:
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 0
+  alphaIsTransparency: 1
   spriteTessellationDetail: -1
   textureType: 8
   textureShape: 1
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Animated Pixel Motorcycle Engine Frames-2_0
+      name: frame_03_0
       rect:
         serializedVersion: 2
         x: 0
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ae781f3290f710670800000000000000
-      internalID: 8503217248686671850
+      spriteID: a5d212d1db86ba940800000000000000
+      internalID: 5308451747233082714
       vertices: []
       indices: 
       edges: []
@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      frame_03_0: 5308451747233082714
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
