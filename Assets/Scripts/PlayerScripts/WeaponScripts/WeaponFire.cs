@@ -17,6 +17,7 @@ public class WeaponFire : MonoBehaviour
     public GameObject Motorcycle;
     public GameObject motorcyclePrefab;
     public PlayerScript CheckMotorcycleSpeed;
+    
 
     public Animator knifeAnimator;
     public Animator fistsAnimator;
@@ -151,39 +152,39 @@ public class WeaponFire : MonoBehaviour
 
         if (!isSwitching && !isReloading)
         {
-            if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 0 && currentWeapon != SelectedWeapon.Fists)
+            if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 0 && currentWeapon != SelectedWeapon.Fists && currentWeapon != SelectedWeapon.Motorcycle)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Fists));
             }
-            else if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 1 && currentWeapon != SelectedWeapon.Knife)
+            else if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 1 && currentWeapon != SelectedWeapon.Knife && currentWeapon != SelectedWeapon.Motorcycle)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Knife));
             }
-            else if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 2 && currentWeapon != SelectedWeapon.Axe)
+            else if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 2 && currentWeapon != SelectedWeapon.Axe && currentWeapon != SelectedWeapon.Motorcycle)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Axe));
             }
-            else if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 3 && currentWeapon != SelectedWeapon.Sword)
+            else if (Keyboard.current.digit1Key.wasPressedThisFrame && MeleeWeaponWheel == 3 && currentWeapon != SelectedWeapon.Sword && currentWeapon != SelectedWeapon.Motorcycle)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Sword));
             }
 
-            if (Keyboard.current.digit2Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Revolver)
+            if (Keyboard.current.digit2Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Revolver && currentWeapon != SelectedWeapon.Motorcycle)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Revolver));
             }
 
-            if (Keyboard.current.digit3Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.AssaultRifle)
+            if (Keyboard.current.digit3Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.AssaultRifle && currentWeapon != SelectedWeapon.Motorcycle)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.AssaultRifle));
             }
 
-            if (Keyboard.current.digit4Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Shotgun)
+            if (Keyboard.current.digit4Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.Shotgun && currentWeapon != SelectedWeapon.Motorcycle)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Shotgun));
             }
 
-            if (Keyboard.current.digit5Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.RPG)
+            if (Keyboard.current.digit5Key.wasPressedThisFrame && currentWeapon != SelectedWeapon.RPG && currentWeapon != SelectedWeapon.Motorcycle)
             {
                 StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.RPG));
             }
@@ -579,6 +580,7 @@ public class WeaponFire : MonoBehaviour
     }
 
     public void SwitchToMotorCycle(){
+        currentWeapon = SelectedWeapon.Motorcycle;
         StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Motorcycle));
     }
 

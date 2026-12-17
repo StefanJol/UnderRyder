@@ -8,8 +8,9 @@ public class PlayerHUD : MonoBehaviour
     public PlayerHealth healthScript;
     public PlayerScript playerMovement;
     public Image healthBarFill;
-    public int maxHealth = 100;
-    public int currentHealth = 100;
+    public Image healthBarbackround;
+    public GameObject RespawnWall;
+    public GameObject Hand;
 
     public Image SkullLit;
     public Image Skulldeco;
@@ -23,12 +24,15 @@ public class PlayerHUD : MonoBehaviour
     public Image dash3Fill;
     public Image dashLine;
     public int dashCounter = 3;
-
+    
     public TMP_Text moneyText;
     public int money = 0;
 
     public TMP_Text ammoText;
 
+    void Start(){
+        RespawnWall.SetActive(false);
+    }
     void Update()
     {   
         if(weaponFire.LightOn == true && weaponFire.currentWeapon == WeaponFire.SelectedWeapon.Motorcycle)
@@ -76,6 +80,26 @@ public class PlayerHUD : MonoBehaviour
             Skulldeco.enabled = false;
             SkullLit.enabled = false;
         }
+
+        if (healthScript.currentHealth <= 0){
+             dash1Fill.enabled = false;
+            dash2Fill.enabled = false;
+            dash3Fill.enabled = false;
+            dashLine.enabled = false;
+            dash1Container.enabled = false;
+            dash2Container.enabled = false;
+            dash3Container.enabled = false;
+            EmptyGauge.enabled = false;
+            FilledGauge.enabled = false;
+            Skulldeco.enabled = false;
+            healthBarFill.enabled = false;
+            healthBarbackround.enabled = false;
+            RespawnWall.SetActive(true);
+            RespawnWall.SetActive(false);
+        }
+
+
+
 
         // Money
         moneyText.text = "$" + money;
