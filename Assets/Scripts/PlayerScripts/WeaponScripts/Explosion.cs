@@ -33,7 +33,24 @@ public class Explosion : MonoBehaviour
     {
         if (entity == null) return;
 
-        Debug.Log("Trigger hit object: " + entity.gameObject.name + " | Tag: " + entity.gameObject.tag);
+       // Debug.Log("Trigger hit object: " + entity.gameObject.name + " | Tag: " + entity.gameObject.tag);
+        if (entity.gameObject.CompareTag("RedBarrel") ){
+            ExplosiveBarrel barrel = entity.GetComponentInParent<ExplosiveBarrel>();
+            if (barrel != null)
+        {
+            barrel.TakeDamage(100);
+        }
+        }
+
+
+        if (entity.gameObject.CompareTag("SecretWall") ){
+            SecretWall wall = entity.GetComponentInParent<SecretWall>();
+             if (wall != null)
+        {
+            wall.TakeDamage(100);
+        }
+        }
+
 
         if (entity.gameObject.CompareTag("Player"))
         {

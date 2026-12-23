@@ -36,6 +36,8 @@ public class FirstPersonCam : MonoBehaviour
     private Vector3 weaponInitialPos;
     // Motorcycle shit
     float bikeTurnMultiplier = 0.13f;
+    public PlayerHealth Health;
+
     void Start()
     {
         // Lock Cursor temp
@@ -51,9 +53,13 @@ public class FirstPersonCam : MonoBehaviour
     void Update()
     {
         // get mouse input
+        if (Health.isDead == true){
+            return;
+        }
         Vector2 mouseDelta = Mouse.current.delta.ReadValue();
         float mouseX = mouseDelta.x * sensitivityX * Time.deltaTime;
-        float mouseY = mouseDelta.y * sensitivityY * Time.deltaTime;
+        float mouseY = mouseDelta.y * sensitivityY * Time.deltaTime; 
+
         // clamp
         xRotation -= mouseY;
         xRotation = Mathf.Clamp(xRotation, -maxVerticalAngle, maxVerticalAngle);

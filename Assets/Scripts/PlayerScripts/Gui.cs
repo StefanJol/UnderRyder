@@ -81,7 +81,8 @@ public class PlayerHUD : MonoBehaviour
             SkullLit.enabled = false;
         }
 
-        if (healthScript.currentHealth <= 0){
+        if (healthScript.currentHealth < 1){
+         //   Debug.Log("Debug forhealth script working.");
              dash1Fill.enabled = false;
             dash2Fill.enabled = false;
             dash3Fill.enabled = false;
@@ -95,7 +96,7 @@ public class PlayerHUD : MonoBehaviour
             healthBarFill.enabled = false;
             healthBarbackround.enabled = false;
             RespawnWall.SetActive(true);
-            RespawnWall.SetActive(false);
+            Hand.SetActive(false);
         }
 
 

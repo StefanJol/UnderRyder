@@ -8,6 +8,8 @@ TagManager:
   - EnemyBody
   - EnemyHead
   - EnemyAttacksRanges
+  - RedBarrel
+  - SecretWall
   layers:
   - Default
   - TransparentFX

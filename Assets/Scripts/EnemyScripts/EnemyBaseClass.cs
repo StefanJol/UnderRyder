@@ -27,6 +27,7 @@ public class EnemyBaseClass : MonoBehaviour
     public GameObject deathParticlePrefab;
     public bool isStunned = false;
     float stunDuration = 0.2f;
+    
     void Start()
     {
         
@@ -51,7 +52,7 @@ public class EnemyBaseClass : MonoBehaviour
     }
    // public int counter = 1;
     void Update(){
-        if (hasSeenPlayer && !isStunned){
+        if (hasSeenPlayer && !isStunned && playerHealthScript.isDead == false){
             
             agent.SetDestination(playerTransform.position);
 
@@ -59,7 +60,7 @@ public class EnemyBaseClass : MonoBehaviour
             Vector3 lookPosition = new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z);
             transform.LookAt(lookPosition);
 
-            if (Time.time >= lastAttackTime + attackCooldown && isInMeleeRange)
+            if (Time.time >= lastAttackTime + attackCooldown && isInMeleeRange && playerHealthScript.isDead == false)
                 {
                     PerformAttack();
                   //  Debug.Log("attacked" + counter);

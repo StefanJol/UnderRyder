@@ -11,6 +11,26 @@ public class Bullet : MonoBehaviour
     {
         // Check if we hit an enemy hitbox safely - doing this shit because it was throwing a null exception
         EnemyHitbox hitbox = collision.gameObject.GetComponent<EnemyHitbox>();
+        SecretWall wall = collision.gameObject.GetComponent<SecretWall>();
+        ExplosiveBarrel barrel = collision.gameObject.GetComponent<ExplosiveBarrel>();
+        if (wall != null){
+            wall.TakeDamage(bulletDamage);
+        }
+         if (barrel != null){
+            barrel.TakeDamage(bulletDamage);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
 
         if (hitbox != null)
         {

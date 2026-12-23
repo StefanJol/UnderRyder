@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class WeaponFire : MonoBehaviour
 {
@@ -46,7 +47,8 @@ public class WeaponFire : MonoBehaviour
     public float switchDropAmount = 0.4f;
     public float reloadDropAmount = 0.2f;
     public float switchDuration = 0.15f;  
-    
+    public PlayerHealth Health;
+
     public enum SelectedWeapon { Fists, Revolver, Knife, Axe, Sword, AssaultRifle, Shotgun, RPG, Motorcycle }
     public SelectedWeapon currentWeapon = SelectedWeapon.Fists;
     
@@ -86,7 +88,13 @@ public class WeaponFire : MonoBehaviour
     }
     
     void Update()
-    {   
+    {       
+        if (Health.isDead == true && Mouse.current.leftButton.wasPressedThisFrame){
+            
+            Scene activeScene = SceneManager.GetActiveScene();
+            SceneManager.LoadScene(activeScene.buildIndex);
+        }
+
         if (currentWeapon == SelectedWeapon.Motorcycle && Mouse.current.leftButton.wasPressedThisFrame) {
             LightOn = !LightOn;
             MotorcycleLight.SetActive(LightOn);
