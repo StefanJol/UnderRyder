@@ -1,11 +1,15 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+
 public class FirstPersonCam : MonoBehaviour
 {
     public WeaponFire WeaponScript;
     public Transform playerBody;
     public CharacterController controller;
     // Settings
+    public Slider sensitivitySlider;
     public float sensitivityX = 15f;
     public float sensitivityY = 15f;
     public float maxVerticalAngle = 85f;
@@ -100,6 +104,15 @@ public class FirstPersonCam : MonoBehaviour
             playerBody.Rotate(Vector3.up * turnAmount);
         }
     }
+
+
+    public void SetSensitivity(float newSensitivity)
+    {
+        sensitivityX = newSensitivity;
+        sensitivityY = newSensitivity;
+        
+    }
+
 
     void HandleHeadBob(float moveX, float moveZ)
 {

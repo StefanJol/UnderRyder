@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 
 public class WeaponFire : MonoBehaviour
 {
+    public EscapeMenuFunctionalities escMenu;
     public GameObject MotorcycleLight;
     public GameObject CameraHolder;
     public GameObject Fists;
@@ -89,13 +90,13 @@ public class WeaponFire : MonoBehaviour
     
     void Update()
     {       
-        if (Health.isDead == true && Mouse.current.leftButton.wasPressedThisFrame){
+        if (Health.isDead == true && Mouse.current.leftButton.wasPressedThisFrame && escMenu.isPaused == false){
             
             Scene activeScene = SceneManager.GetActiveScene();
             SceneManager.LoadScene(activeScene.buildIndex);
         }
 
-        if (currentWeapon == SelectedWeapon.Motorcycle && Mouse.current.leftButton.wasPressedThisFrame) {
+        if (currentWeapon == SelectedWeapon.Motorcycle && Mouse.current.leftButton.wasPressedThisFrame && escMenu.isPaused == false) {
             LightOn = !LightOn;
             MotorcycleLight.SetActive(LightOn);
         };
@@ -202,7 +203,7 @@ public class WeaponFire : MonoBehaviour
             //    StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Motorcycle));
             //}
 
-            if( currentWeapon == SelectedWeapon.Motorcycle && Keyboard.current.spaceKey.wasPressedThisFrame && CheckMotorcycleSpeed.throttle < 1f){
+            if( currentWeapon == SelectedWeapon.Motorcycle && Keyboard.current.spaceKey.wasPressedThisFrame && CheckMotorcycleSpeed.throttle < 1f && escMenu.isPaused == false){
 
             Instantiate(motorcyclePrefab, transform.position, transform.rotation);
             StartCoroutine(SwitchWeaponRoutine(SelectedWeapon.Revolver));
@@ -225,7 +226,7 @@ public class WeaponFire : MonoBehaviour
             ? Mouse.current.leftButton.isPressed
             : Mouse.current.leftButton.wasPressedThisFrame;
 
-        if (fireInput && !isPlaying && !isSwitching && !isReloading && rifleFireCooldown <= 0f && currentWeapon != SelectedWeapon.Motorcycle)
+        if (fireInput && !isPlaying && !isSwitching && !isReloading && rifleFireCooldown <= 0f && currentWeapon != SelectedWeapon.Motorcycle && escMenu.isPaused == false)
         {
             if (currentWeapon == SelectedWeapon.Fists)
             {
