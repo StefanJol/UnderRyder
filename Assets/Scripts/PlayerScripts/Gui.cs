@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 public class PlayerHUD : MonoBehaviour
 {
+    public TMP_Text healthNumber;
     public WeaponFire weaponFire;
     public PlayerHealth healthScript;
     public PlayerScript playerMovement;
@@ -43,7 +44,14 @@ public class PlayerHUD : MonoBehaviour
         }
         // Health bar
         healthBarFill.fillAmount = (float)healthScript.currentHealth / healthScript.maxHealth;
-
+                if (healthScript.currentHealth > 0)
+        {
+            healthNumber.text = healthScript.currentHealth.ToString();
+        }
+        else
+        {
+            healthNumber.text = "0";
+        }
         // Dash icons fill
         if (playerMovement.dashCounter >= 1) dash1Fill.fillAmount = 1f;
         else dash1Fill.fillAmount = 0f;
@@ -55,6 +63,8 @@ public class PlayerHUD : MonoBehaviour
         else dash3Fill.fillAmount = 0f;
 
         FilledGauge.fillAmount = playerMovement.throttle / playerMovement.maxThrottle;
+        
+
 
         if (weaponFire.currentWeapon == WeaponFire.SelectedWeapon.Motorcycle){
             dash1Fill.enabled = false;
