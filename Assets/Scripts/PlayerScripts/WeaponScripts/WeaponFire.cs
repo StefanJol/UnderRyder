@@ -19,7 +19,7 @@ public class WeaponFire : MonoBehaviour
     public GameObject Motorcycle;
     public GameObject motorcyclePrefab;
     public PlayerScript CheckMotorcycleSpeed;
-    
+    public Walkman walkman;
 
     public Animator knifeAnimator;
     public Animator fistsAnimator;
@@ -226,7 +226,7 @@ public class WeaponFire : MonoBehaviour
             ? Mouse.current.leftButton.isPressed
             : Mouse.current.leftButton.wasPressedThisFrame;
 
-        if (fireInput && !isPlaying && !isSwitching && !isReloading && rifleFireCooldown <= 0f && currentWeapon != SelectedWeapon.Motorcycle && escMenu.isPaused == false)
+        if (fireInput && !isPlaying && !isSwitching && !isReloading && rifleFireCooldown <= 0f && currentWeapon != SelectedWeapon.Motorcycle && escMenu.isPaused == false && walkman.inMusicMenu == false)
         {
             if (currentWeapon == SelectedWeapon.Fists)
             {

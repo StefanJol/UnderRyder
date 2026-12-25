@@ -10,6 +10,7 @@ public class EscapeMenuFunctionalities : MonoBehaviour
     public GameObject QuitGameKey;
     public GameObject SettingsPanel;
     public bool settingsOpen = false;
+    public Walkman walkman;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -20,7 +21,7 @@ public class EscapeMenuFunctionalities : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Keyboard.current.backquoteKey.wasPressedThisFrame && Health.isDead == false) //change to escape later
+        if (Keyboard.current.backquoteKey.wasPressedThisFrame && Health.isDead == false && walkman.inMusicMenu == false) //change to escape later
         {
             
             if (isPaused == false){
@@ -49,6 +50,7 @@ public class EscapeMenuFunctionalities : MonoBehaviour
                 SettingsKey.SetActive(true);
                 QuitGameKey.SetActive(true);
                 isPaused = true;
+                Cursor.visible = true;
     }
 
    public void Resume(){
@@ -59,6 +61,7 @@ public class EscapeMenuFunctionalities : MonoBehaviour
         SettingsKey.SetActive(false);
         QuitGameKey.SetActive(false);
         settingsOpen = false;
+        Cursor.visible = false;
     }
 
    public void Quit(){
